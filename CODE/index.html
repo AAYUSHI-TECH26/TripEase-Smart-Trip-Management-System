@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="TripEase - Smart Trip Management System">
+  <title>TripEase | Smart Trip Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a href="#home" class="logo">TripEase</a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#destinations">Destinations</a></li>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#planner">Budget Planner</a></li>
+        <li><a href="#booking">My Bookings</a></li>
+        <li><a href="#wishlist">Wishlist</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-right">
+      <button id="darkBtn" class="btn btn-small btn-ghost" type="button">Dark mode</button>
+      <a href="admin.html" class="btn btn-small btn-ghost">Admin</a>
+      <a href="login.html" id="authBtn" class="btn btn-small">Login</a>
+    </div>
+  </header>
+
+  <main>
+
+    <section id="home" class="hero">
+      <h1>Plan the trip you can afford, for the days you have.</h1>
+      <p>Compare tour packages, set a budget and duration, and book in one place.</p>
+
+      <form class="search-box" id="searchForm" action="#">
+        <div class="field">
+          <label for="dest">Destination</label>
+          <input type="text" id="dest" name="dest" placeholder="Goa, Manali, Jaipur...">
+        </div>
+        <div class="field">
+          <label for="days">Duration</label>
+          <select id="days" name="days">
+            <option>2-3 days</option>
+            <option>4-5 days</option>
+            <option>6-8 days</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="budget">Budget (INR)</label>
+          <input type="number" id="budget" name="budget" placeholder="25000">
+        </div>
+        <button type="submit" class="btn">Search packages</button>
+      </form>
+    </section>
+
+    <section id="destinations" class="section">
+      <h2>Popular destinations</h2>
+      <p class="section-sub">Pick a place to see its weather, map and packages.</p>
+      <div class="grid" id="destGrid"></div>
+      <p style="margin-top:24px"><button id="moreDest" class="btn btn-ghost" type="button">Show all 25 destinations</button></p>
+    </section>nations
+    
+
+    <section id="packages" class="section section-alt">
+      <h2>Tour packages</h2>
+      <p class="section-sub">Search from the top, or book / save any package below.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Package</th><th>Destination</th><th>Duration</th><th>Category</th><th>Price</th><th>Action</th></tr>
+          </thead>
+          <tbody id="pkgBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="planner" class="section">
+      <h2>Budget planner</h2>
+      <p class="section-sub">Tell us what you plan to spend and we will show the packages that fit.</p>
+      <form class="planner" id="plannerForm" action="#">
+        <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" required></div>
+        <div class="field"><label for="people">Travellers</label><input type="number" id="people" name="people" min="1" value="2" required></div>
+        <div class="field"><label for="total">Total budget (INR)</label><input type="number" id="total" name="total" min="1000" required></div>
+        <fieldset>
+          <legend>Trip type</legend>
+          <label><input type="radio" name="type" value="leisure" checked> Leisure</label>
+          <label><input type="radio" name="type" value="adventure"> Adventure</label>
+          <label><input type="radio" name="type" value="family"> Family</label>
+          <label><input type="radio" name="type" value="culture"> Culture</label>
+        </fieldset>
+        <button type="submit" class="btn">Estimate my trip</button>
+      </form>
+      <div id="result" class="result"></div>
+    </section>
+
+    <section id="booking" class="section section-alt">
+      <h2>Book a trip &amp; My Bookings</h2>
+      <p class="section-sub">Bookings are saved in your browser (Local Storage).</p>
+      <form class="planner" id="bookForm" action="#" style="margin-bottom:24px">
+        <div class="field"><label for="bname">Your name</label><input type="text" id="bname" required></div>
+        <div class="field"><label for="bpkg">Package</label><select id="bpkg"></select></div>
+        <div class="field"><label for="bpeople">Travellers</label><input type="number" id="bpeople" min="1" value="1" required></div>
+        <div class="field"><label for="bdate">Travel date</label><input type="date" id="bdate" required></div>
+        <button type="submit" class="btn">Confirm booking</button>
+      </form>
+      <p id="bmsg" class="msg" aria-live="polite" style="margin-bottom:20px">Fill the form to book.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Package</th><th>Date</th><th>People</th><th>Total</th><th></th></tr></thead>
+          <tbody id="bkBody"></tbody>
+        </table>
+      </div>
+      <button id="printBtn" class="btn" type="button" style="margin-top:16px">Download PDF receipt</button>
+    </section>
+
+    <section id="wishlist" class="section">
+      <h2>My wishlist</h2>
+      <ul id="wishList" style="max-width:600px;margin-top:16px"></ul>
+    </section>
+
+    <section id="reviews" class="section section-alt">
+      <h2>Reviews &amp; ratings</h2>
+      <p class="section-sub">What travellers say about TripEase.</p>
+      <div class="grid" id="homeReviews"></div>
+    </section>
+
+    <section id="contact" class="section">
+      <h2>Contact us</h2>
+      <p class="section-sub">Send us a message and our team will get back to you.</p>
+      <form class="planner" id="contactForm" action="#">
+        <div class="field"><label for="cname">Name</label><input type="text" id="cname" required></div>
+        <div class="field"><label for="cemail">Email</label><input type="email" id="cemail" required></div>
+        <div class="field" style="grid-column:1/-1"><label for="ctext">Message</label><textarea id="ctext" rows="4" required></textarea></div>
+        <button class="btn" type="submit">Send message</button>
+        <p id="cmsg" class="msg" hidden style="grid-column:1/-1">Thank you! Your message has been sent.</p>
+      </form>
+    </section>
+
+    <section class="section section-alt">
+      <h2>How TripEase works</h2>
+      <ol class="steps">
+        <li><strong>Explore</strong> destinations with photos and maps.</li>
+        <li><strong>Filter</strong> packages by budget, duration and category.</li>
+        <li><strong>Plan</strong> your cost with the Budget Planner.</li>
+        <li><strong>Book</strong> and print your receipt.</li>
+        <li><strong>Review</strong> the trip and save favourites to your wishlist.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <footer id="footer" class="site-footer">
+    <div><h3>TripEase</h3><p>Smart Trip Management System. A Frontend Engineering project.</p></div>
+    <div><h3>Contact</h3><p>Email: hello@tripease.example</p><p>Phone: +91 00000 00000</p></div>
+    <div><h3>Admin</h3><p><a href="admin.html">Admin login (demo)</a></p></div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>

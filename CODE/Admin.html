@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TripEase Admin</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site-header"><a href="index.html" class="logo">TripEase Admin</a>
+<div class="nav-right"><button id="darkBtn" class="btn btn-small btn-ghost" type="button">Dark mode</button><a href="index.html" class="btn btn-small btn-ghost">Back to site</a><a href="#" id="outBtn" class="btn btn-small">Logout</a></div></header>
+<main>
+<section id="adminLogin" class="section"><h2>Admin Login (Demo)</h2><p class="section-sub">Username: admin | Password: admin123</p>
+<form class="planner" id="loginForm"><div class="field"><label for="u">Username</label><input type="text" id="u" required></div>
+<div class="field"><label for="p">Password</label><input type="password" id="p" required></div><button class="btn" type="submit">Login</button></form></section>
+
+<div id="panel" hidden>
+<section class="section"><h2>Dashboard</h2><div class="stats">
+<div class="card stat"><b id="sBk">0</b>Total bookings</div><div class="card stat"><b id="sRev">0</b>Revenue</div>
+<div class="card stat"><b id="sPk">0</b>Packages</div><div class="card stat"><b id="sDs">0</b>Destinations</div><div class="card stat"><b id="sCu">0</b>Customers</div></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+<div class="card" style="padding:18px"><h3>Top destinations by bookings</h3><canvas id="chart"></canvas></div>
+<div class="card" style="padding:18px"><h3>Bookings per month</h3><canvas id="chart2"></canvas></div></div></section>
+
+<section id="manageDest" class="section section-alt"><h2>Manage Destinations</h2>
+<form class="planner" id="dForm" style="margin-bottom:24px">
+<div class="field"><label for="dn">Name</label><input type="text" id="dn" required></div>
+<div class="field"><label for="dc">Category</label><select id="dc"><option>Leisure</option><option>Adventure</option><option>Culture</option><option>Family</option></select></div>
+<div class="field"><label for="dla">Latitude</label><input type="number" step="any" id="dla" required></div>
+<div class="field"><label for="dlo">Longitude</label><input type="number" step="any" id="dlo" required></div>
+<div class="field" style="grid-column:1/-1"><label for="dd">Description</label><input type="text" id="dd" required></div>
+<button class="btn" type="submit" id="dBtn">Add destination</button></form>
+<div class="table-wrap scroll"><table><thead><tr><th>Name</th><th>Category</th><th>Lat, Lon</th><th></th></tr></thead><tbody id="dt"></tbody></table></div></section>
+
+<section id="managePkg" class="section"><h2>Manage Packages</h2>
+<form class="planner" id="pForm" style="margin-bottom:24px">
+<div class="field"><label for="pn">Package name</label><input type="text" id="pn" required></div>
+<div class="field"><label for="pd">Destination</label><select id="pd"></select></div>
+<div class="field"><label for="pdy">Days</label><input type="number" id="pdy" min="1" required></div>
+<div class="field"><label for="pc">Category</label><select id="pc"><option>Leisure</option><option>Adventure</option><option>Culture</option><option>Family</option></select></div>
+<div class="field"><label for="pr">Price (INR)</label><input type="number" id="pr" min="1" required></div>
+<button class="btn" type="submit" id="pBtn">Add package</button></form>
+<div class="table-wrap scroll"><table><thead><tr><th>Name</th><th>Destination</th><th>Days</th><th>Category</th><th>Price</th><th></th></tr></thead><tbody id="pk"></tbody></table></div></section>
+
+<section class="section section-alt"><h2>Manage Customers</h2>
+<div class="table-wrap scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Bookings</th></tr></thead><tbody id="cu"></tbody></table></div></section>
+
+<section class="section"><h2>Manage Bookings</h2>
+<div class="table-wrap scroll"><table><thead><tr><th>ID</th><th>Customer</th><th>Package</th><th>Date</th><th>People</th><th>Total</th><th></th></tr></thead><tbody id="bk"></tbody></table></div></section>
+
+<section class="section section-alt"><h2>Contact Messages</h2>
+<div class="table-wrap scroll"><table><thead><tr><th>Date</th><th>Name</th><th>Email</th><th>Message</th></tr></thead><tbody id="ms"></tbody></table></div></section>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="script.js"></script>
+<script>
+let edD = null, edP = null;
+function show() {
+  $("#adminLogin").hidden = true; $("#panel").hidden = false;
+  const b = get("bookings"), p = get("packages"), d = get("destinations"), u = get("users"), m = get("messages");
+  $("#sBk").textContent = b.length; $("#sRev").textContent = inr(b.reduce((s, x) => s + x.total, 0));
+  $("#sPk").textContent = p.length; $("#sDs").textContent = d.length; $("#sCu").textContent = u.length;
+  $("#pd").innerHTML = d.map(x => `<option>${esc(x.name)}</option>`).join("");
+  $("#dt").innerHTML = d.map(x => `<tr><td>${esc(x.name)}</td><td>${x.cat}</td><td>${x.lat}, ${x.lon}</td><td><button class="btn btn-small" onclick="editD(${x.id})">Edit</button> <button class="btn btn-small btn-danger" onclick="delD(${x.id})">Delete</button></td></tr>`).join("");
+  $("#pk").innerHTML = p.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.dest)}</td><td>${x.days}</td><td>${x.cat}</td><td>${inr(x.price)}</td><td><button class="btn btn-small" onclick="editP(${x.id})">Edit</button> <button class="btn btn-small btn-danger" onclick="delP(${x.id})">Delete</button></td></tr>`).join("");
+  $("#cu").innerHTML = u.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${b.filter(y => y.email === x.email).length}</td></tr>`).join("") || `<tr><td colspan="3">No customers yet.</td></tr>`;
+  $("#bk").innerHTML = b.map(x => `<tr><td>#${x.id}</td><td>${esc(x.name)}</td><td>${esc(x.pkg)}</td><td>${x.date}</td><td>${x.people}</td><td>${inr(x.total)}</td><td><button class="btn btn-small btn-danger" onclick="delB(${x.id})">Delete</button></td></tr>`).join("") || `<tr><td colspan="7">No bookings yet.</td></tr>`;
+  $("#ms").innerHTML = m.map(x => `<tr><td>${x.date}</td><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${esc(x.text)}</td></tr>`).join("") || `<tr><td colspan="4">No messages yet.</td></tr>`;
+  try {
+    const c = {}; b.forEach(x => c[x.dest] = (c[x.dest] || 0) + 1);
+    const top = Object.entries(c).sort((a, z) => z[1] - a[1]).slice(0, 8);
+    const mn = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], per = Array(12).fill(0);
+    b.forEach(x => per[+x.date.slice(5, 7) - 1]++);
+    if (window.c1) window.c1.destroy(); if (window.c2) window.c2.destroy();
+    window.c1 = new Chart($("#chart"), { type: "bar", data: { labels: top.map(x => x[0]), datasets: [{ label: "Bookings", data: top.map(x => x[1]), backgroundColor: "#0f766e" }] }, options: { scales: { y: { beginAtZero: true } } } });
+    window.c2 = new Chart($("#chart2"), { type: "line", data: { labels: mn, datasets: [{ label: "Bookings", data: per, borderColor: "#f5b82e", backgroundColor: "#f5b82e" }] }, options: { scales: { y: { beginAtZero: true } } } });
+  } catch (e) { console.log("Chart.js not loaded (check internet)"); }
+}
+/* destinations: add / edit / delete */
+function editD(id) { const x = get("destinations").find(y => y.id === id); edD = id; $("#dn").value = x.name; $("#dc").value = x.cat; $("#dla").value = x.lat; $("#dlo").value = x.lon; $("#dd").value = x.desc; $("#dBtn").textContent = "Update destination"; location.hash = "#manageDest"; }
+function delD(id) { if (confirm("Delete this destination?")) { set("destinations", get("destinations").filter(x => x.id !== id)); show(); } }
+$("#dForm").onsubmit = e => {
+  e.preventDefault(); const L = get("destinations");
+  const o = { name: $("#dn").value.trim(), desc: $("#dd").value.trim(), lat: +$("#dla").value, lon: +$("#dlo").value, cat: $("#dc").value };
+  if (edD) { const i = L.findIndex(x => x.id === edD); const old = L[i].name; set("packages", get("packages").map(p => p.dest === old ? { ...p, dest: o.name } : p)); L[i] = { ...L[i], ...o }; }
+  else L.push({ id: Date.now(), img: "", ...o });
+  set("destinations", L); edD = null; e.target.reset(); $("#dBtn").textContent = "Add destination"; show();
+};
+/* packages: add / edit / delete */
+function editP(id) { const x = get("packages").find(y => y.id === id); edP = id; $("#pn").value = x.name; $("#pd").value = x.dest; $("#pdy").value = x.days; $("#pc").value = x.cat; $("#pr").value = x.price; $("#pBtn").textContent = "Update package"; location.hash = "#managePkg"; }
+function delP(id) { if (confirm("Delete this package?")) { set("packages", get("packages").filter(x => x.id !== id)); show(); } }
+function delB(id) { if (confirm("Delete this booking?")) { set("bookings", get("bookings").filter(x => x.id !== id)); show(); } }
+$("#pForm").onsubmit = e => {
+  e.preventDefault(); const L = get("packages");
+  const o = { name: $("#pn").value.trim(), dest: $("#pd").value, days: +$("#pdy").value, cat: $("#pc").value, price: +$("#pr").value };
+  if (edP) { const i = L.findIndex(x => x.id === edP); L[i] = { ...L[i], ...o }; } else L.push({ id: Date.now(), ...o });
+  set("packages", L); edP = null; e.target.reset(); $("#pBtn").textContent = "Add package"; show();
+};
+/* admin login / logout */
+$("#outBtn").onclick = e => { e.preventDefault(); localStorage.removeItem("isAdmin"); location.href = "login.html"; };
+if (localStorage.getItem("isAdmin") === "1") show();
+$("#loginForm").onsubmit = e => { e.preventDefault(); $("#u").value === "admin" && $("#p").value === "admin123" ? (localStorage.setItem("isAdmin", "1"), show()) : alert("Wrong credentials"); };
+</script></body></html>

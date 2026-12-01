@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Package Details | TripEase</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="site-header"><a href="index.html" class="logo">TripEase</a>
+<div class="nav-right"><button id="darkBtn" class="btn btn-small btn-ghost" type="button">Dark mode</button><a href="index.html#packages" class="btn btn-small">All packages</a></div></header>
+<main id="pkgPage" class="section">
+  <h2 id="pName"></h2><p id="pMeta" class="section-sub"></p>
+  <div class="detail">
+    <div>
+      <p id="pDesc" style="margin-bottom:20px"></p>
+      <h3>Day-wise itinerary</h3>
+      <ol id="pItin" class="steps"></ol>
+    </div>
+    <aside class="card" style="padding:24px;align-self:start">
+      <p class="price" id="pPrice"></p>
+      <p class="weather-box">Weather now: <strong id="pWeather">Loading...</strong></p>
+      <a id="bookLink" class="btn" href="#">Book this package</a>
+      <button id="wishBtn" class="btn btn-ghost" type="button" style="margin-left:8px">♡ Save</button>
+    </aside>
+  </div>
+  <h3 style="margin:36px 0 12px">Location map</h3>
+  <iframe id="pMap" title="Destination map" class="map" loading="lazy"></iframe>
+  <h3 style="margin:36px 0 6px">Reviews &amp; ratings</h3>
+  <p id="pAvg" class="section-sub"></p>
+  <div id="pRevs" class="grid"></div>
+  <form class="planner" id="revForm" style="margin-top:24px;grid-template-columns:1fr">
+    <h3>Write a review</h3>
+    <div class="field"><label for="rrate">Rating</label><select id="rrate"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select></div>
+    <div class="field"><label for="rtext">Your review</label><textarea id="rtext" rows="3" required></textarea></div>
+    <button class="btn" type="submit">Submit review</button>
+  </form>
+</main>
+<script src="script.js"></script>
+</body></html>
